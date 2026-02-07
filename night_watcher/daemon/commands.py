@@ -1,51 +1,29 @@
-from typer import Typer
-from daemon import MonitorDaemon
+import typer
+from night_watcher.daemon import monitor_daemon
+from night_watcher.daemon.monitor_daemon import MonitorDaemon
 from enum import Enum
+from rich import print as rprint
 
-app = Typer(
-    name = "Monitor Daemon"
-)
 
-arg_map = {
-    "daemon": None
-}
+def start(pid_file, log_file):
 
-class CommandObject(str, Enum):
-    daemon = "daemon"
+    monitor_daemon = MonitorDaemon(pid_file, log_file)
 
-@app.command
-def initialize(pid_file):
-    monitor_daemon = MonitorDaemon(pid_file)
-    arg_map["daemon"] = monitor_daemon
-    return None
+    monitor_daemon.start()
 
-@app.command
-def start(arg: CommandObject):
+def stop(pid_file, log_file):
 
-    mapped_arg = arg_map[arg.value]
+    monitor_daemon = MonitorDaemon(pid_file, log_file)
 
-    if mapped_arg is None:
-        print(f"[italic red] Daemon not initialized [/italic red]")
-        return
+    monitor_daemon.stop()
 
-    mapped_arg.start()
+def restart(pid_file, log_file):
 
-@app.command
-def stop(arg: CommandObject):
-    mapped_arg = arg_map[arg.value]
 
-    if mapped_arg is None:
-        print(f"[italic red] No existing daemon to stop [/italic red]")
-        return
+    monitor_daemon = MonitorDaemon(pid_file, log_file)
 
-    mapped_arg.start()
+    monitor_daemon.restart()
 
-@app.command
-def restart(arg: CommandObject):
-    mapped_arg = arg_map[arg.value]
 
-    if mapped_arg is None:
-        print(f"[italic red] No existing daemon to restart [/italic red]")
-        return
-
-    mapped_arg.restart()
+if __name__ == "__main__":
+    typer.run(start)

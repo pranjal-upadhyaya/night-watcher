@@ -3,8 +3,9 @@ import os, sys, time, atexit, signal
 
 class Daemon:
 
-    def __init__(self, pid_file) -> None:
+    def __init__(self, pid_file, log_file) -> None:
         self.pid_file = pid_file
+        self.log_file = log_file
 
     def daemonize(self):
         
@@ -62,8 +63,8 @@ class Daemon:
         sys.stderr.flush()
 
         si = open(os.devnull, 'r')
-        so = open(os.devnull, 'a+')
-        se = open(os.devnull, 'a+')
+        so = open(self.log_file, 'a+')
+        se = open(self.log_file, 'a+')
 
         os.dup2(si.fileno(), sys.stdin.fileno())
         os.dup2(so.fileno(), sys.stdout.fileno())
@@ -77,7 +78,7 @@ class Daemon:
         """
         Write pid on start
         """
-        sys.stdout.write("writing pid file")
+        sys.stdout.write("writing pid file\n")
         pid = str(os.getpid())
         with open(self.pid_file, 'w+') as f:
             f.write(pid + '\n')
