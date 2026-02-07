@@ -1,2 +1,13 @@
 .venv
 *.python-version
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PID files
+*.pid
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/

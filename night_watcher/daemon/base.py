@@ -1,3 +1,4 @@
+from shutil import ExecError
 import os, sys, time, atexit, signal
 
 class Daemon:
@@ -76,6 +77,7 @@ class Daemon:
         """
         Write pid on start
         """
+        sys.stdout.write("writing pid file")
         pid = str(os.getpid())
         with open(self.pid_file, 'w+') as f:
             f.write(pid + '\n')
@@ -98,12 +100,16 @@ class Daemon:
             pid = None
 
         if pid:
-            message = f"pidfile {self.pid_file} already exists. \nDaemon already running."
+            message = f"pidfile {self.pid_file} already exists.\nDaemon already running."
             sys.stderr.write(message)
             sys.exit(1)
 
         self.daemonize()
-        self.run()
+        try:
+            self.run()
+        except ExecError as err:
+            message = f"Failed to start daemon runner: {err}"
+            sys.exit(1)
 
     def stop(self):
         """
@@ -117,7 +123,7 @@ class Daemon:
             pid = None
 
         if not pid:
-            message = f"pidfile {self.pid_file} does not exists \nDaemon not running."
+            message = f"pidfile {self.pid_file} does not exist.\nDaemon not running."
             sys.stderr.write(message)
             sys.exit(1)
 
