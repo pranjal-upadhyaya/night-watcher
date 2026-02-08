@@ -20,7 +20,7 @@ class Daemon:
             pid = os.fork()
             if pid > 0:
                 sys.stdout.write(f"""
-                    exiting parent process
+                    exiting first parent process
                 """)
                 sys.exit(0)
         except OSError as err:
@@ -47,7 +47,7 @@ class Daemon:
             pid = os.fork()
             if pid > 0:
                 sys.stdout.write(f"""
-                    exiting parent process
+                    exiting second parent process
                 """)
                 sys.exit(0)
         except OSError as err:
@@ -101,7 +101,7 @@ class Daemon:
             pid = None
 
         if pid:
-            message = f"pidfile {self.pid_file} already exists.\nDaemon already running."
+            message = f"pidfile {self.pid_file} already exists.\nDaemon already running.\n"
             sys.stderr.write(message)
             sys.exit(1)
 
@@ -148,6 +148,38 @@ class Daemon:
         """
         self.stop()
         self.start()
+
+
+    def check_status(self):
+        """
+        Check the current status of the daemon
+        """
+
+        try:
+            with open(self.pid_file, 'r') as f:
+                pid = int(f.read().strip())
+        except OSError:
+            pid = None
+
+        if pid:
+            return 1
+        else:
+            return 0
+
+    def get_daemon_pid(self):
+        """
+        Get the process id of the daemon
+        """
+
+        try:
+            with open(self.pid_file, 'r') as f:
+                pid = int(f.read().strip())
+        except OSError:
+            pid = None
+
+        return pid
+
+
 
     def run(self):
         pass
